@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace LearningCsharpLibrary.Fundamentals
 {
-    // UNDONE: Placeholder - fill as learn
+    /*
+     *  Delegat to typ opisujący sygnaturę metody - pozwala przekazywać metody jak zwykłe wartości.
+     *  Action - nic nie zwraca. Func - ostatni typ to typ zwracany. Predicate<T> - zwraca bool.
+     */
     public class LearningDelegates : IDemo
     {
         public delegate void Delegate();
@@ -39,6 +42,10 @@ namespace LearningCsharpLibrary.Fundamentals
             _delegateFunction += () => { Console.WriteLine("test2"); };
             _delegateFunction();
 
+            _action = () => Console.WriteLine("First subscriber");
+            _action += () => throw new InvalidOperationException("Second subscriber failed");
+            _action += () => Console.WriteLine("Third subscriber");
+
             //Bezpieczne z uwagi na wielowątkowość
             var action = _action;
 
@@ -51,7 +58,7 @@ namespace LearningCsharpLibrary.Fundamentals
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    Console.WriteLine(e.Message);
                 }
             }
 
@@ -66,7 +73,72 @@ namespace LearningCsharpLibrary.Fundamentals
 
             _boolDelegateWithArgFunction = MySecondBoolDelegateWithArgFunction;
             _ = _boolDelegateWithArgFunction(2);
+
+            DoActionAndFuncExample();
+            DoMulticastResultExample();
+            DoUnsubscribeExample();
+            DoDelegateAsParameterExample();
         }
+
+        private void DoActionAndFuncExample()
+        {
+            // Gotowe typy zwykle wystarczają zamiast własnych delegatów.
+            _actionIntFloat = (i, f) => Console.WriteLine($"Action: {i}, {f}");
+            _actionIntFloat(1, 2);
+
+            _boolFunction = () => true;
+            _boolFunctionIntFloat = (i, f) => i > f;
+            Console.WriteLine($"Func: {_boolFunction()}, {_boolFunctionIntFloat(1, 2)}");
+        }
+
+        private void DoMulticastResultExample()
+        {
+            // Zwykłe wywołanie zwraca tylko wynik OSTATNIEJ metody z listy.
+            Func<int> numbers = () => 1;
+            numbers += () => 2;
+            Console.WriteLine($"Last result: {numbers()}");
+
+            IEnumerable<int> all = numbers.GetInvocationList().Cast<Func<int>>().Select(function => function());
+            Console.WriteLine($"All results: {string.Join(", ", all)}");
+        }
+
+        private void DoUnsubscribeExample()
+        {
+            Action first = () => Console.WriteLine("first");
+            Action second = () => Console.WriteLine("second");
+
+            // Delegaty są niemodyfikowalne: += i -= tworzą nowy obiekt.
+            // Lambdy nie da się odpiąć, wpisując ją drugi raz - trzeba ją zapamiętać w zmiennej.
+            Action both = first + second;
+            both -= first;
+            both();
+
+            both -= second;
+            Console.WriteLine($"Empty delegate is null: {both is null}");
+            both?.Invoke(); // dlatego wywołujemy przez ?.
+        }
+
+        private void DoDelegateAsParameterExample()
+        {
+            int[] numbers = { 1, 2, 3, 4 };
+            Console.WriteLine($"Even: {string.Join(", ", Filter(numbers, number => number % 2 == 0))}");
+            Console.WriteLine($"Big: {string.Join(", ", Filter(numbers, IsBig))}"); // grupa metod
+        }
+
+        private List<int> Filter(int[] numbers, Predicate<int> predicate)
+        {
+            List<int> result = new();
+            foreach (int number in numbers)
+            {
+                if (predicate(number))
+                {
+                    result.Add(number);
+                }
+            }
+            return result;
+        }
+
+        private bool IsBig(int number) => number > 2;
 
         private void MyFirstDelegateFunction()
         {

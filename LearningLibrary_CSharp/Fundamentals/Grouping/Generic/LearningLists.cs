@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace LearningCsharpLibrary.Fundamentals.Grouping.Generic
 {
-    // UNDONE: Placeholder - fill as learn
+    /*
+     *  Dynamiczna tablica. Dostęp po indeksie: O(1), Add: zwykle O(1), Insert/Remove/Contains: O(n).
+     *  Gdy zabraknie miejsca (Capacity), lista tworzy większą tablicę i kopiuje do niej elementy.
+     */
     public class LearningLists : IDemo
     {
         private List<Galaxy> _galaxies = new()
@@ -31,6 +34,7 @@ namespace LearningCsharpLibrary.Fundamentals.Grouping.Generic
                 return galaxy.Name.StartsWith("Test");
             });
 
+            // Sort() bez argumentów wymaga, żeby element implementował IComparable - inaczej InvalidOperationException.
             _galaxies.Sort();
             _galaxies.Sort(delegate (Galaxy x, Galaxy y)
             {
@@ -44,12 +48,63 @@ namespace LearningCsharpLibrary.Fundamentals.Grouping.Generic
             {
                 Console.WriteLine($"{theGalaxy.Name} {theGalaxy.MegaLightYears}");
             }
+
+            DoSearchingExample();
+            DoCapacityExample();
+            DoModifyWhileIteratingExample();
         }
 
-        private class Galaxy
+        private void DoSearchingExample()
+        {
+            Console.WriteLine($"Find: {_galaxies.Find(galaxy => galaxy.MegaLightYears > 10).Name}");
+            Console.WriteLine($"FindIndex: {_galaxies.FindIndex(galaxy => galaxy.Name == "Pinwheel")}");
+            Console.WriteLine($"Exists: {_galaxies.Exists(galaxy => galaxy.Name == "Missing")}");
+        }
+
+        private void DoCapacityExample()
+        {
+            // Podanie z góry spodziewanego rozmiaru oszczędza kopiowania.
+            List<int> numbers = new(capacity: 100);
+            numbers.AddRange(new[] { 1, 2, 3 });
+            Console.WriteLine($"Count: {numbers.Count}, capacity: {numbers.Capacity}");
+        }
+
+        private void DoModifyWhileIteratingExample()
+        {
+            List<int> numbers = new() { 1, 2, 3, 4 };
+            try
+            {
+                foreach (int number in numbers)
+                {
+                    numbers.Remove(number); // nie wolno zmieniać listy w trakcie foreach
+                }
+            }
+            catch (InvalidOperationException e)
+            {
+                Console.WriteLine(e.GetType().Name);
+            }
+
+            // Rozwiązanie: RemoveAll albo pętla for od końca.
+            for (int i = numbers.Count - 1; i >= 0; i--)
+            {
+                if (numbers[i] % 2 == 0)
+                {
+                    numbers.RemoveAt(i);
+                }
+            }
+            Console.WriteLine($"Odd: {string.Join(", ", numbers)}");
+        }
+
+        private class Galaxy : IComparable<Galaxy>
         {
             public string Name { get; set; }
             public int MegaLightYears { get; set; }
+
+            // Domyślny porządek sortowania: ujemna - przed, 0 - równe, dodatnia - po.
+            public int CompareTo(Galaxy other)
+            {
+                return other is null ? 1 : MegaLightYears.CompareTo(other.MegaLightYears);
+            }
         }
     }
 }

@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace LearningCsharpLibrary.Fundamentals.Grouping.Generic
 {
-    // UNDONE: Placeholder - fill as learn
+    /*
+     *  Kolejka - FIFO (First In, First Out). Enqueue, Dequeue i Peek: O(1).
+     *  Zastosowania: zadania do przetworzenia, przechodzenie grafu wszerz (BFS).
+     */
     public class LearningQueues : IDemo
     {
         private readonly Queue<string> numbers = new();
@@ -35,6 +38,13 @@ namespace LearningCsharpLibrary.Fundamentals.Grouping.Generic
             {
                 Console.WriteLine(number);
             }
+
+            // Dequeue i Peek na pustej kolejce rzucają InvalidOperationException, TryDequeue zwraca false.
+            while (queueCopy.TryDequeue(out string number))
+            {
+                Console.WriteLine($"Processed '{number}'");
+            }
+            Console.WriteLine($"Copy: {queueCopy.Count}, original: {numbers.Count}, contains 'five': {numbers.Contains("five")}");
         }
     }
 }

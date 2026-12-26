@@ -28,17 +28,21 @@ namespace LearningCsharpLibrary.Advanced.AsynchronousProgramming.ThreadSynchroni
 
         public async Task CallAPI()
         {
+            await _semaphoregate.WaitAsync();
             try
             {
-                await _semaphoregate.WaitAsync();
                 var response = await _httpClient.GetAsync("https://someapiurl.com");
-                _semaphoregate.Release();
 
                 Console.WriteLine(response.StatusCode);
             }
             catch (Exception e)
             {
                 Console.WriteLine(e.Message);
+            }
+            finally
+            {
+                // Release w finally - inaczej po wyjątku pozostałe zadania czekałyby w nieskończoność.
+                _semaphoregate.Release();
             }
         }
     }

@@ -6,7 +6,7 @@ namespace LearningCsharpLibrary.Patterns.Design.Structural.Facade.Storage
     {
         internal void MakePayment()
         {
-            throw new NotImplementedException();
+            Console.WriteLine("Payment Done Successfully");
         }
     }
 }

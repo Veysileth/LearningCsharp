@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 
 namespace LearningCsharpLibrary.Fundamentals
 {
-    // UNDONE: Placeholder - fill as learn
     public class LearningExpressionTrees : INotable, IDemo
     {
         public string Note { get; } =
@@ -23,6 +22,62 @@ namespace LearningCsharpLibrary.Fundamentals
 
             Func<int, bool> deleg2 = expr.Compile();
             Console.WriteLine("deleg2(4) = {0}", deleg2(4));
+
+            DoInspectingExample(expr);
+            DoBuildingExample();
+            DoVisitorExample(expr);
+            DoPropertyNameExample();
+        }
+
+        private void DoInspectingExample(Expression<Func<int, bool>> expression)
+        {
+            // Delegat można tylko wywołać, a drzewo da się przeanalizować.
+            // Dzięki temu Entity Framework zamienia lambdę na SQL.
+            BinaryExpression body = (BinaryExpression)expression.Body;
+            Console.WriteLine($"{expression}: left = {body.Left}, operation = {body.NodeType}, right = {body.Right}");
+        }
+
+        private void DoBuildingExample()
+        {
+            // Ręczne zbudowanie: number => number * 2 + 1
+            ParameterExpression number = Expression.Parameter(typeof(int), "number");
+            Expression body = Expression.Add(
+                Expression.Multiply(number, Expression.Constant(2)),
+                Expression.Constant(1));
+            Expression<Func<int, int>> expression = Expression.Lambda<Func<int, int>>(body, number);
+
+            // Compile jest kosztowne - wynik warto zapamiętać.
+            Func<int, int> function = expression.Compile();
+            Console.WriteLine($"{expression}, for 5: {function(5)}");
+        }
+
+        private void DoVisitorExample(Expression<Func<int, bool>> expression)
+        {
+            // Drzewa są niemodyfikowalne: visitor tworzy nowe drzewo ze zmianami.
+            Expression changed = new LessThanToGreaterThanVisitor().Visit(expression);
+            Console.WriteLine($"{expression} -> {changed}");
+        }
+
+        private void DoPropertyNameExample()
+        {
+            Console.WriteLine($"Property: {GetPropertyName<string, int>(text => text.Length)}");
+        }
+
+        private string GetPropertyName<T, TProperty>(Expression<Func<T, TProperty>> expression)
+        {
+            return expression.Body is MemberExpression member
+                ? member.Member.Name
+                : throw new ArgumentException("Expected property access", nameof(expression));
+        }
+
+        private class LessThanToGreaterThanVisitor : ExpressionVisitor
+        {
+            protected override Expression VisitBinary(BinaryExpression node)
+            {
+                return node.NodeType == ExpressionType.LessThan
+                    ? Expression.GreaterThan(Visit(node.Left), Visit(node.Right))
+                    : base.VisitBinary(node);
+            }
         }
     }
 }

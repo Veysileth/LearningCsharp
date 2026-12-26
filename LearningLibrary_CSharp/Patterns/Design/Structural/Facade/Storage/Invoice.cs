@@ -6,7 +6,7 @@ namespace LearningCsharpLibrary.Patterns.Design.Structural.Facade.Storage
     {
         internal void Sendinvoice()
         {
-            throw new NotImplementedException();
+            Console.WriteLine("Invoice Sent Successfully");
         }
     }
 }
